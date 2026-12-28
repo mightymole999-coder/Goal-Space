@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070d19" />
+  <link rel="icon" type="image/png" href="Goal Space logo.png" />
+  <link rel="apple-touch-icon" href="Goal Space logo.png" />
   <title>GoalSpace — Personal Goal OS</title>
   <style>
     :root {
@@ -40,7 +43,7 @@
       --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -75,8 +78,8 @@
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 11px;
       background: linear-gradient(135deg, var(--accent), var(--success));
       display: grid;
@@ -85,6 +88,14 @@
       color: #082f49;
       font-size: 1.05rem;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-text h2 { font-size: 1.05rem; letter-spacing: -0.02em; }
@@ -650,7 +661,9 @@
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-icon">G</div>
+      <div class="brand-icon" id="brand-icon">
+        <img src="Goal Space logo.png" alt="Goal Space logo" onerror="this.remove(); document.getElementById('brand-icon').textContent='G';" />
+      </div>
       <div class="brand-text">
         <h2>GoalSpace</h2>
         <span>Personal Goal OS</span>
