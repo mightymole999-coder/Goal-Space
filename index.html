@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoalSpace — Personal Goal OS</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --sidebar: #0b1222;
+      --surface: #111b2e;
+      --surface-2: #17233a;
+      --surface-hover: #1d2c49;
+      --border: #263653;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --sidebar: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #082f49;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text h2 { font-size: 1.05rem; letter-spacing: -0.02em; }
+    .brand-text span { font-size: 0.74rem; color: var(--muted); }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+    .nav-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 10px 10px 4px;
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .nav-btn .icon { width: 20px; text-align: center; font-size: 1rem; }
+
+    .nav-pill {
+      margin-left: auto;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .nav-btn.active .nav-pill {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 14px 10px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Main Layout */
+    .main {
+      flex: 1;
+      padding: 30px 36px 60px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      overflow-x: hidden;
+    }
+
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 { font-size: 1.8rem; letter-spacing: -0.025em; }
+    .page-header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-sub { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-track.slim { height: 6px; }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface-hover); color: var(--text); }
+    .btn-ghost.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.32); }
+    .btn-danger:hover { background: rgba(244, 63, 94, 0.25); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Inputs */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    textarea { resize: vertical; min-height: 76px; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Goal List & Cards */
+    .list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .goal-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .goal-card:hover { border-color: var(--accent); }
+    .goal-card.done .goal-title { text-decoration: line-through; color: var(--muted); }
+
+    .goal-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .goal-top input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .goal-body { flex: 1; min-width: 0; }
+    .goal-title { font-size: 0.98rem; font-weight: 600; word-break: break-word; }
+    .goal-notes { font-size: 0.84rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-cat { background: var(--accent-soft); color: var(--accent); }
+    .badge-high { background: var(--danger-soft); color: var(--danger); }
+    .badge-medium { background: var(--warning-soft); color: var(--warning); }
+    .badge-low { background: var(--success-soft); color: var(--success); }
+    .badge-status { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .badge-date { font-size: 0.75rem; color: var(--muted); }
+    .badge-date.overdue { color: var(--danger); font-weight: 600; }
+
+    .goal-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Subtasks */
+    .subtasks-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .subtask-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .subtask-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+    .subtask-item.done span { text-decoration: line-through; color: var(--muted); }
+    .subtask-item button {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .subtask-item button:hover { color: var(--danger); }
+
+    .subtask-add { display: flex; gap: 6px; }
+    .subtask-add input { padding: 6px 10px; font-size: 0.82rem; }
+
+    /* Kanban Board */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .kanban-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 280px;
+    }
+
+    .kanban-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Focus Timer */
+    .timer-card {
+      max-width: 560px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 32px 26px;
+    }
+
+    .timer-display {
+      font-size: 4.8rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      margin: 14px 0;
+    }
+
+    .timer-modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .timer-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    .alarm-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: var(--danger);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .alarm-banner.active { display: block; }
+
+    .sound-box {
+      max-width: 390px;
+      margin: 16px auto 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .sound-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .sound-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Accent Swatches */
+    .swatches { display: flex; gap: 10px; }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.1); }
+
+    /* Breakdown Rows */
+    .breakdown-row { margin-bottom: 14px; }
+    .breakdown-row:last-child { margin-bottom: 0; }
+    .breakdown-top { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
+
+    /* Setting Rows */
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row h3 { font-size: 0.96rem; }
+    .setting-row p { color: var(--muted); font-size: 0.84rem; margin-top: 3px; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.88rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h2 { font-size: 1.2rem; margin-bottom: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.18s ease;
+    }
+
+    /* Forced Portrait Mode (Phone / Compact Layout) */
+    body.layout-portrait {
+      flex-direction: column;
+    }
+
+    body.layout-portrait .sidebar {
+      width: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    body.layout-portrait .brand {
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    body.layout-portrait .nav {
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 6px;
+    }
+
+    body.layout-portrait .nav-label,
+    body.layout-portrait .sidebar-footer {
+      display: none;
+    }
+
+    body.layout-portrait .nav-btn {
+      white-space: nowrap;
+      width: auto;
+    }
+
+    body.layout-portrait .main {
+      padding: 18px 14px 44px;
+      max-width: 680px;
+    }
+
+    body.layout-portrait .two-col,
+    body.layout-portrait .kanban-grid,
+    body.layout-portrait .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    body.layout-portrait .timer-display {
+      font-size: 3.6rem;
+    }
+
+    /* Automatic Responsive Mobile Breakpoint */
+    @media (max-width: 920px) {
+      body:not(.layout-landscape) { flex-direction: column; }
+      body:not(.layout-landscape) .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 14px;
+      }
+      body:not(.layout-landscape) .brand { padding-bottom: 10px; margin-bottom: 10px; }
+      body:not(.layout-landscape) .nav { flex-direction: row; overflow-x: auto; gap: 6px; }
+      body:not(.layout-landscape) .nav-label,
+      body:not(.layout-landscape) .sidebar-footer { display: none; }
+      body:not(.layout-landscape) .nav-btn { white-space: nowrap; width: auto; }
+      body:not(.layout-landscape) .main { padding: 18px 14px 40px; }
+      body:not(.layout-landscape) .two-col,
+      body:not(.layout-landscape) .kanban-grid,
+      body:not(.layout-landscape) .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">G</div>
+      <div class="brand-text">
+        <h2>GoalSpace</h2>
+        <span>Personal Goal OS</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Workspace</div>
+      <button class="nav-btn active" data-screen="dashboard">
+        <span class="icon">⌂</span> Dashboard
+      </button>
+      <button class="nav-btn" data-screen="goals">
+        <span class="icon">✓</span> My Goals
+        <span class="nav-pill" id="nav-goals-count">0</span>
+      </button>
+      <button class="nav-btn" data-screen="timeline">
+        <span class="icon">◷</span> Timeline
+      </button>
+      <button class="nav-btn" data-screen="habits">
+        <span class="icon">↻</span> Daily Habits
+      </button>
+
+      <div class="nav-label">Tools</div>
+      <button class="nav-btn" data-screen="focus">
+        <span class="icon">◉</span> Focus Timer
+      </button>
+      <button class="nav-btn" data-screen="analytics">
+        <span class="icon">▤</span> Progress
+      </button>
+      <button class="nav-btn" data-screen="settings">
+        <span class="icon">⚙</span> Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      100% private. Everything stays saved locally inside your browser.
+    </div>
+  </aside>
+
+  <!-- Main Screens -->
+  <main class="main">
+
+    <!-- 1. DASHBOARD -->
+    <section id="screen-dashboard" class="screen active">
+      <div class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p id="greeting-text">Your private overview of goals, habits, and focus.</p>
+        </div>
+        <button class="btn btn-primary" data-jump="goals">+ New Goal</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card">
+          <div class="stat-label">Total Goals</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-sub">Across all categories</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" id="stat-done">0</div>
+          <div class="stat-sub">Checked off</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">High Priority Open</div>
+          <div class="stat-value" id="stat-high">0</div>
+          <div class="stat-sub">Needs attention</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Completion Rate</div>
+          <div class="stat-value" id="stat-rate">0%</div>
+          <div class="stat-sub" id="stat-focus-sessions">0 focus sessions completed</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Overall Goal Completion</span>
+          <span id="dash-progress-label" style="color: var(--muted); font-size: 0.85rem;">0 / 0 done</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="dash-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">
+            <span>Top Focus Goals</span>
+            <button class="btn btn-ghost btn-sm" data-jump="goals">Open Goals</button>
+          </div>
+          <ul class="list" id="dash-focus-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Quick Add</span></div>
+          <form id="quick-add-form" style="display: flex; flex-direction: column; gap: 10px;">
+            <input id="quick-input" type="text" placeholder="Add a new goal..." required />
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <select id="quick-category">
+                <option value="Personal">Personal</option>
+                <option value="Fitness">Fitness</option>
+                <option value="Study">Study</option>
+                <option value="Creative">Creative</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="quick-priority">
+                <option value="High">High Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="Low">Low Priority</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Add to Goals</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GOALS -->
+    <section id="screen-goals" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>My Goals</h1>
+          <p>Switch between List and Board views, break goals into subtasks, and edit anytime.</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-ghost btn-sm view-btn active" data-view="list">List View</button>
+          <button class="btn btn-ghost btn-sm view-btn" data-view="board">Board View</button>
+          <button class="btn btn-danger btn-sm" id="clear-completed-btn">Clear Done</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <form id="goal-form" class="form-grid">
+          <input id="goal-input" type="text" placeholder="Write a new goal..." required />
+          <select id="goal-category">
+            <option value="Personal">Personal</option>
+            <option value="Fitness">Fitness</option>
+            <option value="Study">Study</option>
+            <option value="Creative">Creative</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="goal-priority">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <input id="goal-due" type="date" />
+          <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="search-input" type="text" placeholder="Search goals..." style="width: 210px;" />
+            <select id="filter-category" style="width: 145px;">
+              <option value="All">All Categories</option>
+              <option value="Personal">Personal</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Study">Study</option>
+              <option value="Creative">Creative</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-ghost btn-sm status-btn active" data-status="all">All</button>
+            <button class="btn btn-ghost btn-sm status-btn" data-status="todo">To Do</button>
+            <button class="btn btn-ghost btn-sm status-btn" data-status="in-progress">In Progress</button>
+            <button class="btn btn-ghost btn-sm status-btn" data-status="done">Done</button>
+          </div>
+        </div>
+
+        <ul class="list" id="goal-list"></ul>
+        <div class="kanban-grid" id="kanban-board" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- 3. TIMELINE -->
+    <section id="screen-timeline" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>Timeline</h1>
+          <p>Goals organized by due date so you can see what is coming up next.</p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top: 0;">
+        <div class="card">
+          <div class="card-title"><span>Overdue & Upcoming</span></div>
+          <ul class="list" id="timeline-upcoming"></ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>No Due Date</span></div>
+          <ul class="list" id="timeline-undated"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. HABITS -->
+    <section id="screen-habits" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>Daily Habits</h1>
+          <p>Build consistency with repeating daily checklists and streak tracking.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="reset-habits-btn">Uncheck All for Today</button>
+      </div>
+      <div class="card">
+        <form id="habit-form" style="display: flex; gap: 10px; margin-bottom: 18px;">
+          <input id="habit-input" type="text" placeholder="Add a daily habit..." required />
+          <button class="btn btn-primary" type="submit">Add Habit</button>
+        </form>
+        <ul class="list" id="habit-list"></ul>
+      </div>
+    </section>
+
+    <!-- 5. FOCUS TIMER -->
+    <section id="screen-focus" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>Focus Timer</h1>
+          <p>Set a custom duration, label your session, pick an alarm sound, and track what you finish.</p>
+        </div>
+      </div>
+
+      <div class="card timer-card">
+        <div class="timer-modes">
+          <button class="btn btn-ghost btn-sm timer-mode active" data-mins="25" data-secs="0" data-label="Focus Session">Focus (25m)</button>
+          <button class="btn btn-ghost btn-sm timer-mode" data-mins="5" data-secs="0" data-label="Short Break">Short Break (5m)</button>
+          <button class="btn btn-ghost btn-sm timer-mode" data-mins="15" data-secs="0" data-label="Long Break">Long Break (15m)</button>
+        </div>
+
+        <div class="field" style="max-width: 390px; margin: 14px auto 0; text-align: left;">
+          <label for="timer-label-input">Timer Label</label>
+          <input id="timer-label-input" type="text" placeholder="Label your focus session..." value="Focus Session" />
+        </div>
+
+        <div class="field-row" style="max-width: 390px; margin: 10px auto 0; text-align: left;">
+          <div>
+            <label for="timer-mins-input">Minutes</label>
+            <input id="timer-mins-input" type="number" min="0" max="180" value="25" />
+          </div>
+          <div>
+            <label for="timer-secs-input">Seconds</label>
+            <input id="timer-secs-input" type="number" min="0" max="59" value="0" />
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <button class="btn btn-ghost btn-sm" id="timer-apply-btn" type="button">Apply Custom Time</button>
+        </div>
+
+        <div style="max-width: 390px; margin: 14px auto 0; text-align: left;">
+          <label for="focus-goal-select" style="display:block; font-size:0.8rem; color:var(--muted); font-weight:600; margin-bottom:5px;">Link to Goal (Optional)</label>
+          <select id="focus-goal-select">
+            <option value="">No specific goal selected</option>
+          </select>
+        </div>
+
+        <!-- Alarm Sound Settings -->
+        <div class="sound-box">
+          <label for="alarm-sound-select" style="display:block; font-size:0.8rem; color:var(--muted); font-weight:600;">Alarm Sound (Loops Until Stopped)</label>
+          <div class="sound-row">
+            <select id="alarm-sound-select">
+              <option value="chime">Gentle Chime</option>
+              <option value="beep">Digital Beep</option>
+              <option value="marimba">Soft Marimba</option>
+              <option value="pulse">Alarm Pulse</option>
+              <option value="custom">Custom Uploaded Sound</option>
+              <option value="none">Silent (No Sound)</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="test-sound-btn" type="button">Test Loop</button>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <label for="alarm-volume-input" style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">
+              <span>Volume</span>
+              <span id="alarm-volume-label">80%</span>
+            </label>
+            <input id="alarm-volume-input" type="range" min="0" max="100" value="80" />
+          </div>
+
+          <div class="sound-row" style="margin-top: 10px;">
+            <input type="file" id="custom-sound-input" accept="audio/*" style="display:none;" />
+            <button class="btn btn-ghost btn-sm" id="upload-sound-btn" type="button">Import Audio File</button>
+            <button class="btn btn-danger btn-sm" id="stop-sound-btn" type="button">Stop Alarm</button>
+          </div>
+          <div class="sound-hint" id="custom-sound-status">No custom file loaded.</div>
+        </div>
+
+        <div class="alarm-banner" id="alarm-banner">
+          Alarm ringing — press Stop Alarm when ready.
+        </div>
+
+        <div style="margin-top: 20px; font-size: 0.9rem; font-weight: 700; color: var(--accent);" id="timer-active-label">Focus Session</div>
+        <div class="timer-display" id="timer-display">25:00</div>
+
+        <div class="progress-track slim" style="max-width: 390px; margin: 0 auto 14px;">
+          <div class="progress-fill" id="timer-progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <p style="color: var(--muted); font-size: 0.88rem;" id="focus-sessions-label">Completed sessions: 0</p>
+
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="timer-start-btn" type="button">Start</button>
+          <button class="btn btn-ghost" id="timer-pause-btn" type="button">Pause</button>
+          <button class="btn btn-ghost" id="timer-reset-btn" type="button">Reset</button>
+          <button class="btn btn-danger" id="timer-stop-alarm-btn" type="button" style="display:none;">Stop Alarm</button>
+        </div>
+      </div>
+
+      <div class="card" style="max-width: 560px; margin: 18px auto 0;">
+        <div class="card-title">
+          <span>Recent Focus Sessions</span>
+          <button class="btn btn-ghost btn-sm" id="clear-focus-log-btn" type="button">Clear Log</button>
+        </div>
+        <ul class="list" id="focus-log-list"></ul>
+      </div>
+    </section>
+
+    <!-- 6. ANALYTICS -->
+    <section id="screen-analytics" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>Progress & Breakdown</h1>
+          <p>Live completion analytics across categories and priorities.</p>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top: 0;">
+        <div class="card">
+          <div class="card-title"><span>By Category</span></div>
+          <div id="analytics-categories"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>By Priority</span></div>
+          <div id="analytics-priorities"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SETTINGS -->
+    <section id="screen-settings" class="screen">
+      <div class="page-header">
+        <div>
+          <h1>Settings</h1>
+          <p>Personalize layout, appearance, and manage your local backup.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="setting-row">
+          <div>
+            <h3>Layout Orientation</h3>
+            <p>Choose Portrait (phone-style stacked layout), Landscape (wide monitor layout), or Auto.</p>
+          </div>
+          <div class="toolbar-group" id="orientation-group">
+            <button class="btn btn-ghost btn-sm orient-btn active" data-orient="auto" type="button">Auto</button>
+            <button class="btn btn-ghost btn-sm orient-btn" data-orient="portrait" type="button">Portrait</button>
+            <button class="btn btn-ghost btn-sm orient-btn" data-orient="landscape" type="button">Landscape</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h3>Theme Mode</h3>
+            <p>Switch between Dark Mode and Light Mode.</p>
+          </div>
+          <button class="btn btn-ghost" id="theme-toggle-btn" type="button">Toggle Dark / Light</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h3>Accent Color</h3>
+            <p>Choose your highlight color across buttons and charts.</p>
+          </div>
+          <div class="swatches" id="accent-swatches">
+            <button class="swatch active" data-color="#38bdf8" style="background:#38bdf8;" title="Sky" type="button"></button>
+            <button class="swatch" data-color="#22c55e" style="background:#22c55e;" title="Emerald" type="button"></button>
+            <button class="swatch" data-color="#a855f7" style="background:#a855f7;" title="Violet" type="button"></button>
+            <button class="swatch" data-color="#f59e0b" style="background:#f59e0b;" title="Amber" type="button"></button>
+            <button class="swatch" data-color="#f43f5e" style="background:#f43f5e;" title="Rose" type="button"></button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h3>Export Backup</h3>
+            <p>Download all your goals, subtasks, and habits as JSON.</p>
+          </div>
+          <button class="btn btn-primary" id="export-btn" type="button">Export JSON</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h3>Import Backup</h3>
+            <p>Restore data from a saved GoalSpace JSON file.</p>
+          </div>
+          <div>
+            <input type="file" id="import-input" accept=".json" style="display: none;" />
+            <button class="btn btn-ghost" id="import-btn" type="button">Import JSON</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h3>Reset All Data</h3>
+            <p>Permanently clear all saved goals and habits in this browser.</p>
+          </div>
+          <button class="btn btn-danger" id="reset-all-btn" type="button">Clear Everything</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal">
+      <h2>Edit Goal</h2>
+      <form id="edit-form">
+        <div class="field">
+          <label for="edit-title">Goal Title</label>
+          <input id="edit-title" type="text" required />
+        </div>
+        <div class="field">
+          <label for="edit-notes">Notes</label>
+          <textarea id="edit-notes" placeholder="Optional details, links, or milestones..."></textarea>
+        </div>
+        <div class="field-row field">
+          <div>
+            <label for="edit-category">Category</label>
+            <select id="edit-category">
+              <option value="Personal">Personal</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Study">Study</option>
+              <option value="Creative">Creative</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-priority">Priority</label>
+            <select id="edit-priority">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row field">
+          <div>
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-due">Due Date</label>
+            <input id="edit-due" type="date" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="edit-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script>
+    const STORAGE_KEY = "goalspace_ultimate_v1";
+
+    const defaultState = {
+      theme: "dark",
+      accent: "#38bdf8",
+      orientation: "auto",
+      focusSessions: 0,
+      focusLog: [],
+      alarmSound: "chime",
+      alarmVolume: 80,
+      goals: [],
+      habits: []
+    };
+
+    let state = loadState();
+    let statusFilter = "all";
+    let goalsView = "list";
+    let editingGoalId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+          habits: Array.isArray(parsed.habits) ? parsed.habits : [],
+          focusLog: Array.isArray(parsed.focusLog) ? parsed.focusLog : []
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const wrap = document.getElementById("toast-wrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    // Navigation
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const screens = document.querySelectorAll(".screen");
+
+    function switchScreen(id) {
+      navButtons.forEach((b) => b.classList.toggle("active", b.dataset.screen === id));
+      screens.forEach((s) => s.classList.toggle("active", s.id === `screen-${id}`));
+      renderAll();
+    }
+
+    navButtons.forEach((btn) => btn.addEventListener("click", () => switchScreen(btn.dataset.screen)));
+    document.querySelectorAll("[data-jump]").forEach((btn) => btn.addEventListener("click", () => switchScreen(btn.dataset.jump)));
+
+    // Greeting
+    function updateGreeting() {
+      const hour = new Date().getHours();
+      const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+      document.getElementById("greeting-text").textContent = `${greet} — here is your private overview.`;
+    }
+
+    // Goal Card Builder
+    function buildGoalCard(goal, compact = false) {
+      const card = document.createElement("li");
+      card.className = goal.status === "done" ? "goal-card done" : "goal-card";
+
+      const top = document.createElement("div");
+      top.className = "goal-top";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = goal.status === "done";
+      checkbox.addEventListener("change", () => {
+        goal.status = checkbox.checked ? "done" : "todo";
+        saveState();
+        toast(checkbox.checked ? "Goal completed!" : "Goal moved back to active.");
+        renderAll();
+      });
+
+      const body = document.createElement("div");
+      body.className = "goal-body";
+
+      const title = document.createElement("div");
+      title.className = "goal-title";
+      title.textContent = goal.text;
+      body.appendChild(title);
+
+      if (goal.notes && !compact) {
+        const notes = document.createElement("div");
+        notes.className = "goal-notes";
+        notes.textContent = goal.notes;
+        body.appendChild(notes);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const cat = document.createElement("span");
+      cat.className = "badge badge-cat";
+      cat.textContent = goal.category;
+      meta.appendChild(cat);
+
+      const pri = document.createElement("span");
+      pri.className = `badge badge-${goal.priority.toLowerCase()}`;
+      pri.textContent = goal.priority;
+      meta.appendChild(pri);
+
+      const statusLabel = { todo: "To Do", "in-progress": "In Progress", done: "Done" }[goal.status];
+      const st = document.createElement("span");
+      st.className = "badge badge-status";
+      st.textContent = statusLabel;
+      meta.appendChild(st);
+
+      if (goal.due) {
+        const today = new Date().toISOString().split("T")[0];
+        const due = document.createElement("span");
+        const isOverdue = goal.status !== "done" && goal.due < today;
+        due.className = isOverdue ? "badge-date overdue" : "badge-date";
+        due.textContent = isOverdue ? `Overdue (${goal.due})` : `Due ${goal.due}`;
+        meta.appendChild(due);
+      }
+
+      body.appendChild(meta);
+      top.appendChild(checkbox);
+      top.appendChild(body);
+
+      if (!compact) {
+        const actions = document.createElement("div");
+        actions.className = "goal-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn btn-ghost btn-sm";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => openEditModal(goal.id));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-ghost btn-sm";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          state.goals = state.goals.filter((g) => g.id !== goal.id);
+          saveState();
+          toast("Goal deleted.");
+          renderAll();
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        top.appendChild(actions);
+      }
+
+      card.appendChild(top);
+
+      // Subtasks
+      if (!compact) {
+        const subtasks = goal.subtasks || [];
+        const subBox = document.createElement("div");
+        subBox.className = "subtasks-box";
+
+        if (subtasks.length > 0) {
+          const doneSub = subtasks.filter((s) => s.done).length;
+          const pct = Math.round((doneSub / subtasks.length) * 100);
+          const progWrap = document.createElement("div");
+          progWrap.style.marginBottom = "8px";
+          progWrap.innerHTML = `<div class="progress-track slim"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+          subBox.appendChild(progWrap);
+
+          const subList = document.createElement("div");
+          subList.className = "subtask-list";
+          subtasks.forEach((s) => {
+            const row = document.createElement("div");
+            row.className = s.done ? "subtask-item done" : "subtask-item";
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = s.done;
+            cb.addEventListener("change", () => {
+              s.done = cb.checked;
+              saveState();
+              renderAll();
+            });
+
+            const span = document.createElement("span");
+            span.textContent = s.text;
+
+            const rm = document.createElement("button");
+            rm.textContent = "×";
+            rm.addEventListener("click", () => {
+              goal.subtasks = goal.subtasks.filter((x) => x.id !== s.id);
+              saveState();
+              renderAll();
+            });
+
+            row.appendChild(cb);
+            row.appendChild(span);
+            row.appendChild(rm);
+            subList.appendChild(row);
+          });
+          subBox.appendChild(subList);
+        }
+
+        const addRow = document.createElement("form");
+        addRow.className = "subtask-add";
+        const subInput = document.createElement("input");
+        subInput.type = "text";
+        subInput.placeholder = "Add a step / subtask...";
+        const subBtn = document.createElement("button");
+        subBtn.type = "submit";
+        subBtn.className = "btn btn-ghost btn-sm";
+        subBtn.textContent = "+ Step";
+
+        addRow.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const t = subInput.value.trim();
+          if (!t) return;
+          goal.subtasks = goal.subtasks || [];
+          goal.subtasks.push({ id: Date.now(), text: t, done: false });
+          saveState();
+          renderAll();
+        });
+
+        addRow.appendChild(subInput);
+        addRow.appendChild(subBtn);
+        subBox.appendChild(addRow);
+        card.appendChild(subBox);
+      }
+
+      return card;
+    }
+
+    // Renderers
+    function renderDashboard() {
+      const total = state.goals.length;
+      const done = state.goals.filter((g) => g.status === "done").length;
+      const highOpen = state.goals.filter((g) => g.status !== "done" && g.priority === "High").length;
+      const rate = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById("nav-goals-count").textContent = total - done;
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-done").textContent = done;
+      document.getElementById("stat-high").textContent = highOpen;
+      document.getElementById("stat-rate").textContent = `${rate}%`;
+      document.getElementById("stat-focus-sessions").textContent = `${state.focusSessions} focus sessions completed`;
+      document.getElementById("dash-progress-label").textContent = `${done} / ${total} done`;
+      document.getElementById("dash-progress-fill").style.width = `${rate}%`;
+
+      const focusList = document.getElementById("dash-focus-list");
+      focusList.innerHTML = "";
+      const focusGoals = state.goals.filter((g) => g.status !== "done" && g.priority === "High").slice(0, 4);
+      if (focusGoals.length === 0) {
+        focusList.innerHTML = `<li class="empty">No open high-priority goals yet.</li>`;
+      } else {
+        focusGoals.forEach((g) => focusList.appendChild(buildGoalCard(g, true)));
+      }
+    }
+
+    function renderGoals() {
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+      const catFilter = document.getElementById("filter-category").value;
+
+      const filtered = state.goals.filter((g) => {
+        if (statusFilter !== "all" && g.status !== statusFilter) return false;
+        if (catFilter !== "All" && g.category !== catFilter) return false;
+        if (query && !g.text.toLowerCase().includes(query) && !(g.notes || "").toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById("goal-list");
+      const boardEl = document.getElementById("kanban-board");
+
+      if (goalsView === "list") {
+        listEl.style.display = "flex";
+        boardEl.style.display = "none";
+        listEl.innerHTML = "";
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<li class="empty">No goals yet — add your first one above.</li>`;
+        } else {
+          filtered.forEach((g) => listEl.appendChild(buildGoalCard(g, false)));
+        }
+      } else {
+        listEl.style.display = "none";
+        boardEl.style.display = "grid";
+        boardEl.innerHTML = "";
+
+        const cols = [
+          { key: "todo", title: "To Do" },
+          { key: "in-progress", title: "In Progress" },
+          { key: "done", title: "Done" }
+        ];
+
+        cols.forEach((col) => {
+          const colEl = document.createElement("div");
+          colEl.className = "kanban-col";
+          const items = filtered.filter((g) => g.status === col.key);
+          colEl.innerHTML = `<div class="kanban-header"><span>${col.title}</span><span style="color:var(--muted)">${items.length}</span></div>`;
+          const ul = document.createElement("ul");
+          ul.className = "list";
+          if (items.length === 0) {
+            ul.innerHTML = `<li class="empty" style="padding:16px 8px;">Empty</li>`;
+          } else {
+            items.forEach((g) => ul.appendChild(buildGoalCard(g, true)));
+          }
+          colEl.appendChild(ul);
+          boardEl.appendChild(colEl);
+        });
+      }
+    }
+
+    function renderTimeline() {
+      const upcomingEl = document.getElementById("timeline-upcoming");
+      const undatedEl = document.getElementById("timeline-undated");
+      upcomingEl.innerHTML = "";
+      undatedEl.innerHTML = "";
+
+      const dated = state.goals.filter((g) => g.due).sort((a, b) => a.due.localeCompare(b.due));
+      const undated = state.goals.filter((g) => !g.due);
+
+      if (dated.length === 0) {
+        upcomingEl.innerHTML = `<li class="empty">No goals with due dates yet.</li>`;
+      } else {
+        dated.forEach((g) => upcomingEl.appendChild(buildGoalCard(g, true)));
+      }
+
+      if (undated.length === 0) {
+        undatedEl.innerHTML = `<li class="empty">No goals without due dates.</li>`;
+      } else {
+        undated.forEach((g) => undatedEl.appendChild(buildGoalCard(g, true)));
+      }
+    }
+
+    function renderHabits() {
+      const list = document.getElementById("habit-list");
+      list.innerHTML = "";
+      if (state.habits.length === 0) {
+        list.innerHTML = `<li class="empty">No daily habits yet — add your own above.</li>`;
+        return;
+      }
+
+      state.habits.forEach((h) => {
+        const li = document.createElement("li");
+        li.className = h.doneToday ? "goal-card done" : "goal-card";
+        li.innerHTML = `
+          <div class="goal-top">
+            <input type="checkbox" ${h.doneToday ? "checked" : ""} />
+            <div class="goal-body">
+              <div class="goal-title">${h.text}</div>
+              <div class="meta"><span class="badge badge-low">Streak: ${h.streak}</span></div>
+            </div>
+            <button class="btn btn-ghost btn-sm">Delete</button>
+          </div>
+        `;
+        li.querySelector("input").addEventListener("change", (e) => {
+          h.doneToday = e.target.checked;
+          h.streak = Math.max(0, h.streak + (h.doneToday ? 1 : -1));
+          saveState();
+          renderHabits();
+        });
+        li.querySelector("button").addEventListener("click", () => {
+          state.habits = state.habits.filter((x) => x.id !== h.id);
+          saveState();
+          renderHabits();
+        });
+        list.appendChild(li);
+      });
+    }
+
+    function renderFocusSelect() {
+      const sel = document.getElementById("focus-goal-select");
+      const current = sel.value;
+      sel.innerHTML = `<option value="">No specific goal selected</option>`;
+      state.goals.filter((g) => g.status !== "done").forEach((g) => {
+        const opt = document.createElement("option");
+        opt.value = g.id;
+        opt.textContent = g.text;
+        sel.appendChild(opt);
+      });
+      sel.value = current;
+      document.getElementById("focus-sessions-label").textContent = `Completed sessions: ${state.focusSessions}`;
+    }
+
+    function renderBreakdown(id, labels, key) {
+      const el = document.getElementById(id);
+      el.innerHTML = "";
+      labels.forEach((label) => {
+        const group = state.goals.filter((g) => g[key] === label);
+        const total = group.length;
+        const done = group.filter((g) => g.status === "done").length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        const row = document.createElement("div");
+        row.className = "breakdown-row";
+        row.innerHTML = `
+          <div class="breakdown-top">
+            <strong>${label}</strong>
+            <span style="color: var(--muted)">${done} / ${total} (${pct}%)</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        `;
+        el.appendChild(row);
+      });
+    }
+
+    function renderAnalytics() {
+      renderBreakdown("analytics-categories", ["Personal", "Fitness", "Study", "Creative", "Other"], "category");
+      renderBreakdown("analytics-priorities", ["High", "Medium", "Low"], "priority");
+    }
+
+    function applyThemeAndOrientation() {
+      document.body.classList.toggle("light", state.theme === "light");
+      document.body.classList.toggle("layout-portrait", state.orientation === "portrait");
+      document.body.classList.toggle("layout-landscape", state.orientation === "landscape");
+      document.documentElement.style.setProperty("--accent", state.accent);
+
+      document.querySelectorAll(".swatch").forEach((s) => s.classList.toggle("active", s.dataset.color === state.accent));
+      document.querySelectorAll(".orient-btn").forEach((b) => b.classList.toggle("active", b.dataset.orient === state.orientation));
+    }
+
+    function renderAll() {
+      applyThemeAndOrientation();
+      updateGreeting();
+      renderDashboard();
+      renderGoals();
+      renderTimeline();
+      renderHabits();
+      renderFocusSelect();
+      renderFocusLog();
+      renderAnalytics();
+    }
+
+    // Edit Modal
+    function openEditModal(id) {
+      const g = state.goals.find((x) => x.id === id);
+      if (!g) return;
+      editingGoalId = id;
+      document.getElementById("edit-title").value = g.text;
+      document.getElementById("edit-notes").value = g.notes || "";
+      document.getElementById("edit-category").value = g.category;
+      document.getElementById("edit-priority").value = g.priority;
+      document.getElementById("edit-status").value = g.status;
+      document.getElementById("edit-due").value = g.due || "";
+      document.getElementById("edit-modal").classList.add("open");
+    }
+
+    document.getElementById("edit-cancel-btn").addEventListener("click", () => {
+      document.getElementById("edit-modal").classList.remove("open");
+    });
+
+    document.getElementById("edit-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const g = state.goals.find((x) => x.id === editingGoalId);
+      if (!g) return;
+      g.text = document.getElementById("edit-title").value.trim();
+      g.notes = document.getElementById("edit-notes").value.trim();
+      g.category = document.getElementById("edit-category").value;
+      g.priority = document.getElementById("edit-priority").value;
+      g.status = document.getElementById("edit-status").value;
+      g.due = document.getElementById("edit-due").value;
+      saveState();
+      document.getElementById("edit-modal").classList.remove("open");
+      toast("Goal updated.");
+      renderAll();
+    });
+
+    // Forms & Controls
+    document.getElementById("quick-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("quick-input");
+      const text = input.value.trim();
+      if (!text) return;
+      state.goals.unshift({
+        id: Date.now(),
+        text,
+        notes: "",
+        category: document.getElementById("quick-category").value,
+        priority: document.getElementById("quick-priority").value,
+        status: "todo",
+        due: "",
+        subtasks: []
+      });
+      input.value = "";
+      saveState();
+      toast("Goal added.");
+      renderAll();
+    });
+
+    document.getElementById("goal-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("goal-input");
+      const text = input.value.trim();
+      if (!text) return;
+      state.goals.unshift({
+        id: Date.now(),
+        text,
+        notes: "",
+        category: document.getElementById("goal-category").value,
+        priority: document.getElementById("goal-priority").value,
+        status: "todo",
+        due: document.getElementById("goal-due").value,
+        subtasks: []
+      });
+      input.value = "";
+      document.getElementById("goal-due").value = "";
+      saveState();
+      toast("Goal added.");
+      renderAll();
+    });
+
+    document.getElementById("clear-completed-btn").addEventListener("click", () => {
+      state.goals = state.goals.filter((g) => g.status !== "done");
+      saveState();
+      toast("Completed goals cleared.");
+      renderAll();
+    });
+
+    document.getElementById("search-input").addEventListener("input", renderGoals);
+    document.getElementById("filter-category").addEventListener("change", renderGoals);
+
+    document.querySelectorAll(".status-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".status-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        statusFilter = btn.dataset.status;
+        renderGoals();
+      });
+    });
+
+    document.querySelectorAll(".view-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        goalsView = btn.dataset.view;
+        renderGoals();
+      });
+    });
+
+    document.getElementById("habit-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("habit-input");
+      const text = input.value.trim();
+      if (!text) return;
+      state.habits.push({ id: Date.now(), text, doneToday: false, streak: 0 });
+      input.value = "";
+      saveState();
+      toast("Habit added.");
+      renderHabits();
+    });
+
+    document.getElementById("reset-habits-btn").addEventListener("click", () => {
+      state.habits.forEach((h) => { h.doneToday = false; });
+      saveState();
+      renderHabits();
+      toast("Habits unchecked for today.");
+    });
+
+    // ---------- Looping Alarm Audio Engine (Built-in + Custom Device File) ----------
+    let audioCtx = null;
+    let customAudioUrl = null;
+    let activeCustomAudio = null;
+    let alarmLoopTimer = null;
+    let isAlarmRinging = false;
+
+    const alarmSelect = document.getElementById("alarm-sound-select");
+    const alarmVolumeInput = document.getElementById("alarm-volume-input");
+    const alarmVolumeLabel = document.getElementById("alarm-volume-label");
+    const customSoundInput = document.getElementById("custom-sound-input");
+    const customSoundStatus = document.getElementById("custom-sound-status");
+    const alarmBanner = document.getElementById("alarm-banner");
+    const timerStopAlarmBtn = document.getElementById("timer-stop-alarm-btn");
+
+    alarmSelect.value = state.alarmSound || "chime";
+    alarmVolumeInput.value = typeof state.alarmVolume === "number" ? state.alarmVolume : 80;
+    alarmVolumeLabel.textContent = `${alarmVolumeInput.value}%`;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(ctx, freq, startOffset, duration, type, volume) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume), ctx.currentTime + startOffset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.03);
+    }
+
+    function playPatternOnce(choice, vol) {
+      if (choice === "none" || vol === 0) return;
+
+      if (choice === "custom") {
+        if (!customAudioUrl) {
+          toast("No custom audio file imported yet — using Gentle Chime.");
+          choice = "chime";
+        } else {
+          if (!activeCustomAudio) {
+            activeCustomAudio = new Audio(customAudioUrl);
+            activeCustomAudio.loop = true;
+          }
+          activeCustomAudio.volume = vol;
+          activeCustomAudio.play().catch(() => {
+            toast("Could not play custom audio file.");
+          });
+          return;
+        }
+      }
+
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      if (choice === "beep") {
+        playTone(ctx, 880, 0, 0.16, "square", vol * 0.22);
+        playTone(ctx, 880, 0.24, 0.16, "square", vol * 0.22);
+        playTone(ctx, 880, 0.48, 0.28, "square", vol * 0.22);
+      } else if (choice === "marimba") {
+        playTone(ctx, 523.25, 0, 0.22, "triangle", vol * 0.45);
+        playTone(ctx, 659.25, 0.18, 0.22, "triangle", vol * 0.45);
+        playTone(ctx, 783.99, 0.36, 0.28, "triangle", vol * 0.45);
+        playTone(ctx, 1046.5, 0.56, 0.45, "triangle", vol * 0.45);
+      } else if (choice === "pulse") {
+        for (let i = 0; i < 4; i++) {
+          playTone(ctx, 700, i * 0.32, 0.18, "sawtooth", vol * 0.18);
+          playTone(ctx, 980, i * 0.32 + 0.12, 0.14, "sawtooth", vol * 0.16);
+        }
+      } else {
+        playTone(ctx, 523.25, 0, 0.85, "sine", vol * 0.4);
+        playTone(ctx, 659.25, 0.22, 0.9, "sine", vol * 0.35);
+        playTone(ctx, 783.99, 0.44, 1.1, "sine", vol * 0.32);
+      }
+    }
+
+    function startAlarmLoop() {
+      stopAlarmLoop();
+      const choice = alarmSelect.value;
+      const vol = Math.max(0, Math.min(1, Number(alarmVolumeInput.value) / 100));
+
+      if (choice === "none" || vol === 0) return;
+
+      isAlarmRinging = true;
+      alarmBanner.classList.add("active");
+      timerStopAlarmBtn.style.display = "inline-flex";
+
+      playPatternOnce(choice, vol);
+
+      if (choice !== "custom" || !customAudioUrl) {
+        const intervalMs = choice === "pulse" ? 1700 : choice === "marimba" ? 1450 : 1850;
+        alarmLoopTimer = setInterval(() => {
+          if (!isAlarmRinging) return;
+          const currentVol = Math.max(0, Math.min(1, Number(alarmVolumeInput.value) / 100));
+          playPatternOnce(alarmSelect.value, currentVol);
+        }, intervalMs);
+      }
+    }
+
+    function stopAlarmLoop() {
+      isAlarmRinging = false;
+      alarmBanner.classList.remove("active");
+      timerStopAlarmBtn.style.display = "none";
+
+      if (alarmLoopTimer) {
+        clearInterval(alarmLoopTimer);
+        alarmLoopTimer = null;
+      }
+
+      if (activeCustomAudio) {
+        activeCustomAudio.pause();
+        activeCustomAudio.currentTime = 0;
+        activeCustomAudio = null;
+      }
+    }
+
+    alarmSelect.addEventListener("change", () => {
+      state.alarmSound = alarmSelect.value;
+      saveState();
+      if (isAlarmRinging) startAlarmLoop();
+    });
+
+    alarmVolumeInput.addEventListener("input", () => {
+      state.alarmVolume = Number(alarmVolumeInput.value);
+      alarmVolumeLabel.textContent = `${state.alarmVolume}%`;
+      if (activeCustomAudio) {
+        activeCustomAudio.volume = Math.max(0, Math.min(1, state.alarmVolume / 100));
+      }
+      saveState();
+    });
+
+    document.getElementById("test-sound-btn").addEventListener("click", () => {
+      if (isAlarmRinging) {
+        stopAlarmLoop();
+      } else {
+        startAlarmLoop();
+      }
+    });
+
+    document.getElementById("stop-sound-btn").addEventListener("click", () => {
+      stopAlarmLoop();
+    });
+
+    timerStopAlarmBtn.addEventListener("click", () => {
+      stopAlarmLoop();
+    });
+
+    document.getElementById("upload-sound-btn").addEventListener("click", () => {
+      customSoundInput.click();
+    });
+
+    customSoundInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      stopAlarmLoop();
+      if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+      customAudioUrl = URL.createObjectURL(file);
+      activeCustomAudio = new Audio(customAudioUrl);
+      activeCustomAudio.loop = true;
+      alarmSelect.value = "custom";
+      state.alarmSound = "custom";
+      saveState();
+      customSoundStatus.textContent = `Loaded: ${file.name} (loops until stopped)`;
+      toast(`Custom sound loaded: ${file.name}`);
+      e.target.value = "";
+    });
+
+    // Focus Timer Logic
+    let timerSeconds = 25 * 60;
+    let timerDefault = 25 * 60;
+    let timerInterval = null;
+
+    const timerLabelInput = document.getElementById("timer-label-input");
+    const timerMinsInput = document.getElementById("timer-mins-input");
+    const timerSecsInput = document.getElementById("timer-secs-input");
+    const timerActiveLabel = document.getElementById("timer-active-label");
+    const timerProgressFill = document.getElementById("timer-progress-fill");
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `${m}:${s}`;
+
+      const pct = timerDefault === 0 ? 0 : Math.min(100, Math.round(((timerDefault - timerSeconds) / timerDefault) * 100));
+      timerProgressFill.style.width = `${pct}%`;
+
+      const labelText = timerLabelInput.value.trim() || "Focus Session";
+      timerActiveLabel.textContent = labelText;
+    }
+
+    function renderFocusLog() {
+      const logList = document.getElementById("focus-log-list");
+      if (!logList) return;
+      state.focusLog = state.focusLog || [];
+      logList.innerHTML = "";
+
+      if (state.focusLog.length === 0) {
+        logList.innerHTML = `<li class="empty">No completed sessions yet. Finish a timer to log it here!</li>`;
+        return;
+      }
+
+      state.focusLog.slice(0, 8).forEach((entry) => {
+        const li = document.createElement("li");
+        li.className = "goal-card";
+        li.innerHTML = `
+          <div class="goal-top" style="align-items:center;">
+            <div class="goal-body">
+              <div class="goal-title">${entry.label}</div>
+              <div class="meta">
+                <span class="badge badge-cat">${entry.duration}</span>
+                ${entry.goal ? `<span class="badge badge-status">${entry.goal}</span>` : ""}
+                <span class="badge-date">${entry.time}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        logList.appendChild(li);
+      });
+    }
+
+    function applyCustomTime() {
+      const mins = Math.max(0, Math.min(180, parseInt(timerMinsInput.value, 10) || 0));
+      const secs = Math.max(0, Math.min(59, parseInt(timerSecsInput.value, 10) || 0));
+      const total = mins * 60 + secs;
+
+      if (total <= 0) {
+        toast("Please enter at least 1 second.");
+        return;
+      }
+
+      clearInterval(timerInterval);
+      timerInterval = null;
+      stopAlarmLoop();
+      timerMinsInput.value = mins;
+      timerSecsInput.value = secs;
+      timerDefault = total;
+      timerSeconds = total;
+      updateTimerDisplay();
+      toast(`Timer set to ${mins}m ${secs}s`);
+    }
+
+    timerLabelInput.addEventListener("input", updateTimerDisplay);
+    document.getElementById("timer-apply-btn").addEventListener("click", applyCustomTime);
+
+    document.querySelectorAll(".timer-mode").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".timer-mode").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        clearInterval(timerInterval);
+        timerInterval = null;
+        stopAlarmLoop();
+
+        const mins = Number(btn.dataset.mins);
+        const secs = Number(btn.dataset.secs || 0);
+        timerMinsInput.value = mins;
+        timerSecsInput.value = secs;
+        if (btn.dataset.label) timerLabelInput.value = btn.dataset.label;
+
+        timerDefault = mins * 60 + secs;
+        timerSeconds = timerDefault;
+        updateTimerDisplay();
+      });
+    });
+
+    document.getElementById("timer-start-btn").addEventListener("click", () => {
+      if (timerInterval) return;
+      stopAlarmLoop();
+      getAudioCtx();
+      if (timerSeconds <= 0) applyCustomTime();
+      if (timerSeconds <= 0) return;
+
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          state.focusSessions++;
+
+          const sel = document.getElementById("focus-goal-select");
+          const linkedGoal = sel.value ? sel.options[sel.selectedIndex].text : "";
+          const dm = Math.floor(timerDefault / 60);
+          const ds = timerDefault % 60;
+          state.focusLog = state.focusLog || [];
+          state.focusLog.unshift({
+            label: timerLabelInput.value.trim() || "Focus Session",
+            duration: `${dm}m ${ds}s`,
+            goal: linkedGoal,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+
+          saveState();
+          renderFocusSelect();
+          renderFocusLog();
+          renderDashboard();
+          startAlarmLoop();
+          toast("Timer finished — alarm ringing!");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("timer-pause-btn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    });
+
+    document.getElementById("timer-reset-btn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      stopAlarmLoop();
+      timerSeconds = timerDefault;
+      updateTimerDisplay();
+    });
+
+    document.getElementById("clear-focus-log-btn").addEventListener("click", () => {
+      state.focusLog = [];
+      saveState();
+      renderFocusLog();
+      toast("Focus log cleared.");
+    });
+
+    // Settings
+    document.querySelectorAll(".orient-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.orientation = btn.dataset.orient;
+        saveState();
+        applyThemeAndOrientation();
+        toast(`Layout set to ${state.orientation.charAt(0).toUpperCase() + state.orientation.slice(1)}.`);
+      });
+    });
+
+    document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyThemeAndOrientation();
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.accent = btn.dataset.color;
+        saveState();
+        applyThemeAndOrientation();
+      });
+    });
+
+    document.getElementById("export-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "goalspace-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Backup exported.");
+    });
+
+    document.getElementById("import-btn").addEventListener("click", () => document.getElementById("import-input").click());
+
+    document.getElementById("import-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.goals) && Array.isArray(parsed.habits)) {
+            state = { ...defaultState, ...parsed };
+            saveState();
+            renderAll();
+            toast("Backup imported!");
+          } else {
+            toast("Invalid backup file.");
+          }
+        } catch {
+          toast("Could not read JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("reset-all-btn").addEventListener("click", () => {
+      if (confirm("Clear all saved goals, subtasks, and habits?")) {
+        stopAlarmLoop();
+        state = {
+          ...structuredClone(defaultState),
+          goals: [],
+          habits: [],
+          focusLog: [],
+          focusSessions: 0,
+          theme: state.theme,
+          accent: state.accent,
+          orientation: state.orientation
+        };
+        saveState();
+        renderAll();
+        toast("All data cleared.");
+      }
+    });
+
+    // Init
+    updateTimerDisplay();
+    renderAll();
+  </script>
+</body>
+</html>
